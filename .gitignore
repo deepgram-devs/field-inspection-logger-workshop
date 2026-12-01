@@ -1,0 +1,5 @@
+node_modules/
+# .env holds your key. Copies of it, such as .env.txt, .env.local or ".env copy", hold it too.
+.env*
+!.env.example
+inspections/

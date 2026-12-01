@@ -1,0 +1,32 @@
+# docker compose up --watch starts the app at http://localhost:3000 and restarts it when the server code changes.
+# docker compose run --rm app npm run step 3 switches steps, using the same image.
+services:
+  app:
+    build: .
+    image: field-inspection-logger-workshop
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      # Inside the container the app must answer on every address, or Docker cannot reach it.
+      HOST: 0.0.0.0
+      # In a Codespace, these let the app recognize the Codespace address of its own page.
+      CODESPACES: ${CODESPACES:-}
+      CODESPACE_NAME: ${CODESPACE_NAME:-}
+      GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN: ${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-}
+    ports:
+      # 127.0.0.1 shares the app with this computer only, so no one else on your network can use your key.
+      - "127.0.0.1:3000:3000"
+    init: true
+    # Installs packages the first time anything runs, including docker compose run, then runs the command.
+    entrypoint: ["sh", "-c", "[ -d node_modules/ws ] || npm install --no-audit --no-fund; exec \"$$@\"", "--"]
+    # Runs the app. The server reads /app/.env itself.
+    command: ["node", "server.js"]
+    # Docker watches the server code from your computer's side and restarts the app when it changes,
+    # after a step switch or an edit. node --watch inside the container stops noticing after one switch.
+    develop:
+      watch:
+        - path: ./server.js
+          action: restart
+        - path: ./src
+          action: restart

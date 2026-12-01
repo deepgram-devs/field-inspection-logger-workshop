@@ -1,0 +1,17 @@
+{
+  "name": "field-inspection-logger-workshop",
+  "version": "1.0.0",
+  "description": "Workshop kit: talk to a web page, get a filled-in inspection record. Deepgram speech-to-text, one step at a time.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20.12" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "step": "node scripts/step.js",
+    "agent": "node scripts/step.js --agent"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

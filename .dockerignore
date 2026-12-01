@@ -1,0 +1,3 @@
+# The image needs nothing from this folder, since compose.yaml mounts it at run time.
+# Sending nothing also keeps .env and your key out of the build.
+*
