@@ -6,8 +6,6 @@ import { WebSocketServer, WebSocket } from "ws";
 import { buildUrl, DEFAULT_BASE } from "./deepgram.js";
 import { allowedHost, allowedOrigin, REFUSED_PAGE } from "./access.js";
 
-const KEEPALIVE_MS = 4000;
-
 // Limits, so one page or program cannot use up your Deepgram account or this computer's memory.
 const MAX_MESSAGE = 64 * 1024; // the page sends 2,560 bytes at a time
 const MAX_WAITING = 1024 * 1024; // audio held while Deepgram is still connecting
@@ -89,10 +87,6 @@ export function attachProxy(server, { env = process.env } = {}) {
       waiting.length = 0;
       waitingBytes = 0;
     });
-    const keepAlive = setInterval(() => {
-      if (upstream.readyState === WebSocket.OPEN) upstream.send(JSON.stringify({ type: "KeepAlive" }));
-    }, KEEPALIVE_MS);
-    keepAlive.unref();
 
     browser.on("message", (data, isBinary) => {
       if (upstream.readyState === WebSocket.OPEN) upstream.send(data, { binary: isBinary });
@@ -110,7 +104,6 @@ export function attachProxy(server, { env = process.env } = {}) {
     });
 
     const shutdown = () => {
-      clearInterval(keepAlive);
       if (browser.readyState <= WebSocket.OPEN) browser.close();
       if (upstream.readyState <= WebSocket.OPEN) upstream.close();
     };
@@ -119,7 +112,10 @@ export function attachProxy(server, { env = process.env } = {}) {
     upstream.on("close", shutdown);
     upstream.on("error", (err) => {
       if (browser.readyState === WebSocket.OPEN) {
-        browser.send(JSON.stringify({ type: "ProxyError", message: `Deepgram connection failed: ${err.message}` }));
+        const message = /401/.test(err.message)
+          ? "Deepgram rejected the key."
+          : `Deepgram connection failed: ${err.message}`;
+        browser.send(JSON.stringify({ type: "ProxyError", message }));
       }
       shutdown();
     });

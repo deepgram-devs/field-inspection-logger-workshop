@@ -16,3 +16,22 @@ export function applyNova(state, message) {
 export function fullText(state) {
   return [...state.finals, state.interim].filter(Boolean).join(" ");
 }
+
+// Flux works in turns. A turn is one stretch of speech, and Flux tells us when it ends.
+// StartOfTurn, Update and TurnResumed carry the words so far. EndOfTurn means the person has finished.
+// Returns the new state, plus the finished words if this message ended a turn.
+export function applyFlux(state, message) {
+  switch (message.event) {
+    case "StartOfTurn":
+    case "Update":
+    case "TurnResumed":
+    case "EagerEndOfTurn":
+      return { state: { transcript: message.transcript ?? "" }, ended: null };
+    case "EndOfTurn": {
+      const text = (message.transcript ?? state.transcript ?? "").trim();
+      return { state: { transcript: "" }, ended: text || null };
+    }
+    default:
+      return { state, ended: null };
+  }
+}

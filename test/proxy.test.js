@@ -79,3 +79,18 @@ test("keyterms from the page reach Deepgram, and Configure works mid-stream", as
   app.close();
   dg.wss.close();
 });
+
+test("the proxy sends flux sessions to /v2/listen", async () => {
+  const dg = await fakeDeepgram();
+  const app = createApp({ env: { DEEPGRAM_API_KEY: "k", DEEPGRAM_WS_BASE: dg.base } });
+  await new Promise((r) => app.listen(0, r));
+  const browser = new WebSocket(`ws://localhost:${app.address().port}/stream?engine=flux`);
+  await new Promise((r) => browser.on("open", r));
+  browser.send(new Uint8Array(2560));
+  await new Promise((r) => browser.on("message", r));
+  assert.match(dg.seen.url, /^\/v2\/listen\?model=flux-general-en/);
+  browser.close();
+  await new Promise((r) => setTimeout(r, 50));
+  app.close();
+  dg.wss.close();
+});

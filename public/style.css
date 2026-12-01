@@ -27,6 +27,10 @@ textarea { width: 100%; box-sizing: border-box; font: 0.95rem ui-monospace, mono
 button.plain { background: #e6e6e6; color: #111; margin: 0; }
 .engine { font-size: 1rem; margin-right: 0.8rem; }
 select { font: inherit; padding: 0.3rem; }
+.done { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.done th { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 2px solid #ccc; }
+.done td { overflow-wrap: anywhere; padding: 0.35rem 0.5rem; border-bottom: 1px solid #eee; }
+.done tr.review td { background: #fff4d6; }
 .mic { display: inline-block; max-width: 100%; }
 .engine select { max-width: 100%; }
 .mic-note { font-size: 1rem; color: #555; margin: 0 0 0.8rem; }

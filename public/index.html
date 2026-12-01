@@ -9,10 +9,16 @@
 <body>
   <header>
     <h1>Field inspection logger</h1>
-    <span id="step">Step 4: Fill the record</span>
+    <span id="step">Step 5: Hands-free</span>
   </header>
   <main>
     <p id="status" class="status wait" role="status">Checking your Deepgram key...</p>
+    <label class="engine">Mode
+      <select id="engine">
+        <option value="flux">Hands-free (Flux)</option>
+        <option value="nova3">Manual (Nova-3)</option>
+      </select>
+    </label>
     <span class="engine mic">
       <label for="mic">Microphone</label>
       <select id="mic">
@@ -36,6 +42,15 @@
       <dl id="record" class="record"></dl>
       <p class="hint">Say it like this: <em>"Pump P-101. Condition corroded. Severity high. Note seal weeping at the flange."</em></p>
       <button id="clear" class="plain">Clear</button>
+    </section>
+    <section class="panel">
+      <h2>Completed inspections</h2>
+      <table id="done" class="done">
+        <caption class="sr">Completed inspections</caption>
+        <thead><tr><th scope="col">ID</th><th scope="col">Condition</th><th scope="col">Severity</th><th scope="col">Note</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="none" class="hint">Nothing yet. In hands-free mode, a record is added each time you stop talking.</p>
     </section>
   </main>
   <script type="module" src="app.js"></script>
