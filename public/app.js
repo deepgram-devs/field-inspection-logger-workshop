@@ -1,7 +1,8 @@
 import { setupMicMenu } from "./mic.js";
 import { openStream } from "./stream.js";
-import { emptyTranscript, applyNova } from "./transcript.js";
+import { emptyTranscript, applyNova, fullText } from "./transcript.js";
 import { parseKeyterms, checkKeyterms } from "./keyterms.js";
+import { extractRecord, buildTagVocabulary, emptyRecord, FIELDS } from "./extract.js";
 
 const status = document.querySelector("#status");
 const talk = document.querySelector("#talk");
@@ -11,6 +12,8 @@ const words = document.querySelector("#words");
 const keytermBox = document.querySelector("#keyterms");
 const apply = document.querySelector("#apply");
 const meter = document.querySelector("#meter");
+const recordBox = document.querySelector("#record");
+const clear = document.querySelector("#clear");
 
 let transcript = emptyTranscript();
 let stream = null;
@@ -20,6 +23,22 @@ function showWords() {
   words.replaceChildren(
     document.createTextNode(transcript.finals.join(" ")),
     Object.assign(document.createElement("span"), { className: "interim", textContent: " " + transcript.interim }),
+  );
+}
+
+// The record is rebuilt from all the words every time the words change.
+function showRecord() {
+  const record = transcript.finals.length || transcript.interim
+    ? extractRecord(fullText(transcript), buildTagVocabulary(parseKeyterms(keytermBox.value)))
+    : emptyRecord();
+  recordBox.replaceChildren(
+    ...FIELDS.flatMap((field) => [
+      Object.assign(document.createElement("dt"), { textContent: field }),
+      Object.assign(document.createElement("dd"), {
+        textContent: record[field] || "(waiting)",
+        className: record[field] ? "" : "missing",
+      }),
+    ]),
   );
 }
 
@@ -39,6 +58,7 @@ async function start() {
   talk.disabled = micSelect.disabled = true;
   transcript = emptyTranscript();
   showWords();
+  showRecord();
   const check = showMeter();
   if (!check.ok) {
     setStatus(check.message, "bad");
@@ -55,6 +75,7 @@ async function start() {
         if (message.type === "ConfigureFailure") return setStatus(`Keyterms not updated: ${message.description}`, "bad");
         transcript = applyNova(transcript, message);
         showWords();
+        showRecord();
       },
       onClose() {
         // The stream closed by itself, for example when the app restarted. A late close from an older
@@ -107,9 +128,15 @@ apply.addEventListener("click", () => {
   stream?.send({ type: "Configure", keyterms: parseKeyterms(keytermBox.value) });
 });
 keytermBox.addEventListener("input", showMeter);
+clear.addEventListener("click", () => {
+  transcript = emptyTranscript();
+  showWords();
+  showRecord();
+});
 
 keytermBox.value = await fetch("keyterms.txt").then((r) => r.text());
 showMeter();
+showRecord();
 
 const health = await fetch("/api/health").then((r) => r.json());
 if (health.ready) {

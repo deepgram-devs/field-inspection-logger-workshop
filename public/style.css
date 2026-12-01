@@ -19,6 +19,12 @@ button.live { background: #c4271b; }
 textarea { width: 100%; box-sizing: border-box; font: 0.95rem ui-monospace, monospace; padding: 0.5rem; border: 1px solid #ccc; border-radius: 6px; }
 .meter { font-size: 1rem; color: #555; margin-left: 0.5rem; }
 .meter.bad { color: #8a1010; font-weight: 600; }
+.record { display: grid; grid-template-columns: 7rem 1fr; gap: 0.4rem 1rem; margin: 0.4rem 0 0.8rem; font-size: 1.2rem; }
+.record dt { color: #555; text-transform: capitalize; }
+.record dd { margin: 0; font-weight: 600; }
+.record dd.missing { color: #666; font-weight: 400; }
+.hint { font-size: 1rem; color: #555; }
+button.plain { background: #e6e6e6; color: #111; margin: 0; }
 .engine { font-size: 1rem; margin-right: 0.8rem; }
 select { font: inherit; padding: 0.3rem; }
 .mic { display: inline-block; max-width: 100%; }

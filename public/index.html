@@ -9,7 +9,7 @@
 <body>
   <header>
     <h1>Field inspection logger</h1>
-    <span id="step">Step 3: Keyterms</span>
+    <span id="step">Step 4: Fill the record</span>
   </header>
   <main>
     <p id="status" class="status wait" role="status">Checking your Deepgram key...</p>
@@ -30,6 +30,12 @@
     <section class="panel">
       <h2>What Deepgram hears</h2>
       <p id="words" class="words"></p>
+    </section>
+    <section class="panel">
+      <h2>Inspection record</h2>
+      <dl id="record" class="record"></dl>
+      <p class="hint">Say it like this: <em>"Pump P-101. Condition corroded. Severity high. Note seal weeping at the flange."</em></p>
+      <button id="clear" class="plain">Clear</button>
     </section>
   </main>
   <script type="module" src="app.js"></script>

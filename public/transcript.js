@@ -11,3 +11,8 @@ export function applyNova(state, message) {
   }
   return { ...state, interim: text };
 }
+
+// Everything heard so far, as one piece of text.
+export function fullText(state) {
+  return [...state.finals, state.interim].filter(Boolean).join(" ");
+}
