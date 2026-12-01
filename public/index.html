@@ -9,7 +9,7 @@
 <body>
   <header>
     <h1>Field inspection logger</h1>
-    <span id="step">Step 6: Nova-3 vs Flux</span>
+    <span id="step">Step 7: Save the record</span>
   </header>
   <main>
     <p id="status" class="status wait" role="status">Checking your Deepgram key...</p>
@@ -65,6 +65,8 @@
         <tbody></tbody>
       </table>
       <p id="none" class="hint">Nothing yet. In hands-free mode, a record is added each time you stop talking.</p>
+      <button id="save" disabled>Save records</button>
+      <p id="saved" class="hint" role="status">Save turns on when a record is finished. In Manual (Nova-3) mode no record is ever finished for you, so pick Hands-free (Flux) or play the sample clip.</p>
     </section>
   </main>
   <script type="module" src="app.js"></script>

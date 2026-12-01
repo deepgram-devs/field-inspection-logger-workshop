@@ -25,10 +25,13 @@ const clipSelect = document.querySelector("#clip");
 const aloud = document.querySelector("#aloud");
 const progress = document.querySelector("#progress");
 const scoreBox = document.querySelector("#score");
+const save = document.querySelector("#save");
+const savedNote = document.querySelector("#saved");
 
 let transcript = emptyTranscript();
 let turn = { transcript: "" }; // Flux: the words of the turn in progress
 let completed = []; // records that have been finished
+let savedCount = 0; // how many of them are already on disk
 let stream = null;
 let stopSource = null; // stops whatever is feeding audio: the microphone or the sample clip
 let novaPieces = []; // Nova-3: finished pieces of speech with their word times, used to score the clip
@@ -68,6 +71,9 @@ function showRecord() {
 // Each finished inspection is one row. Rows missing a field are highlighted so the inspector can say it again.
 function showCompleted() {
   noneNote.hidden = completed.length > 0;
+  savedCount = Math.min(savedCount, completed.length);
+  save.disabled = completed.length === savedCount;
+  save.textContent = completed.length > savedCount ? `Save ${completed.length - savedCount} record${completed.length - savedCount === 1 ? "" : "s"}` : "Save records";
   doneTable.replaceChildren(
     ...completed.map((record) => {
       const row = document.createElement("tr");
@@ -182,6 +188,22 @@ talk.addEventListener("click", () => {
 
 // ---- Sample clip ----
 
+// Sends the records that are not saved yet to the server, which writes them to inspections/<date>.json and .csv.
+save.addEventListener("click", async () => {
+  const fresh = completed.slice(savedCount);
+  save.disabled = true;
+  try {
+    const res = await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ records: fresh }) });
+    const result = await res.json();
+    if (!result.ok) throw new Error(result.error);
+    savedCount += fresh.length;
+    savedNote.textContent = `Saved ${fresh.length} record${fresh.length === 1 ? "" : "s"}. Open ${result.files.join(" and ")} in this folder.`;
+  } catch (err) {
+    savedNote.textContent = `Could not save: ${err.message}`;
+  }
+  showCompleted();
+});
+
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Plays the clip out loud through the speakers, so a screen share with sound carries it.
@@ -243,7 +265,10 @@ async function finishClip(run) {
 }
 
 play.addEventListener("click", () => {
-  if (stream) return stop();
+  if (stream) {
+    stop();
+    return setStatus("Ready", "ok");
+  }
   completed = [];
   showCompleted();
   play.textContent = "Stop clip";
