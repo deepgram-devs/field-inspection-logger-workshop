@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { allowedHost } from "./access.js";
+import { attachProxy } from "./proxy.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(here, "..", "public");
@@ -83,5 +84,6 @@ export function createApp({ env = process.env, fetchImpl = fetch } = {}) {
       res.writeHead(404).end("Not found");
     }
   }));
+  attachProxy(server, { env });
   return server;
 }

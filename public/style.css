@@ -8,5 +8,18 @@ main { max-width: 52rem; margin: 1rem auto; padding: 0 1rem; }
 .status.wait { background: #eee; }
 .status.ok { background: #d6f5dd; color: #0a5c1f; }
 .status.bad { background: #fde0e0; color: #8a1010; }
+button { font: inherit; font-weight: 600; padding: 0.6rem 1.1rem; border: 0; border-radius: 6px; background: #1f5eff; color: #fff; cursor: pointer; margin: 0.8rem 0; }
+button:disabled { background: #dcdfe8; color: #4a4f60; cursor: default; }
+button.live { background: #c4271b; }
+.panel { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 0.4rem 1rem 1rem; }
+.panel h2 { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.04em; color: #555; }
+.words { font-size: 1.3rem; line-height: 1.5; min-height: 3rem; margin: 0; }
+.words .interim { color: #595959; }
+.engine { font-size: 1rem; margin-right: 0.8rem; }
+select { font: inherit; padding: 0.3rem; }
+.mic { display: inline-block; max-width: 100%; }
+.engine select { max-width: 100%; }
+.mic-note { font-size: 1rem; color: #555; margin: 0 0 0.8rem; }
+.mic-note:empty { margin: 0; }
 button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid #1f5eff; outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

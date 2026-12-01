@@ -9,10 +9,22 @@
 <body>
   <header>
     <h1>Field inspection logger</h1>
-    <span id="step">Step 1: Server and key check</span>
+    <span id="step">Step 2: Live words</span>
   </header>
   <main>
     <p id="status" class="status wait" role="status">Checking your Deepgram key...</p>
+    <span class="engine mic">
+      <label for="mic">Microphone</label>
+      <select id="mic">
+        <option value="">Default microphone</option>
+      </select>
+    </span>
+    <button id="talk" disabled>Start talking</button>
+    <p id="mic-note" class="mic-note" role="status"></p>
+    <section class="panel">
+      <h2>What Deepgram hears</h2>
+      <p id="words" class="words"></p>
+    </section>
   </main>
   <script type="module" src="app.js"></script>
 </body>
