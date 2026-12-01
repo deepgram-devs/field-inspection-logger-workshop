@@ -8,6 +8,8 @@ import { attachProxy } from "./proxy.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(here, "..", "public");
+// The page also scores the sample clip with src/score.js, which has no browser or server code in it, so the server hands out that one file.
+const scoreFile = path.join(here, "score.js");
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -67,6 +69,12 @@ export function createApp({ env = process.env, fetchImpl = fetch } = {}) {
       const result = await checkKey(env.DEEPGRAM_API_KEY, fetchImpl);
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify(result));
+      return;
+    }
+
+    if (url.pathname === "/src/score.js") {
+      res.writeHead(200, { "Content-Type": TYPES[".js"] });
+      res.end(await readFile(scoreFile));
       return;
     }
 

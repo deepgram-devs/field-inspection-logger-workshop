@@ -31,6 +31,9 @@ select { font: inherit; padding: 0.3rem; }
 .done th { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 2px solid #ccc; }
 .done td { overflow-wrap: anywhere; padding: 0.35rem 0.5rem; border-bottom: 1px solid #eee; }
 .done tr.review td { background: #fff4d6; }
+.score { font-size: 1.1rem; line-height: 1.5; }
+.score strong { display: block; margin-bottom: 0.3rem; }
+.engine input { width: 1rem; height: 1rem; margin-right: 0.3rem; }
 .mic { display: inline-block; max-width: 100%; }
 .engine select { max-width: 100%; }
 .mic-note { font-size: 1rem; color: #555; margin: 0 0 0.8rem; }

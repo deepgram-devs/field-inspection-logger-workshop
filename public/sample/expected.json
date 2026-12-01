@@ -1,0 +1,58 @@
+[
+  {
+    "said": "Pump one oh two. Condition leaking. Severity medium. Note seal weeping at the drive end.",
+    "id": "P-102",
+    "condition": "leaking",
+    "severity": "medium",
+    "note": "seal weeping at the drive end"
+  },
+  {
+    "said": "Heat exchanger H X two oh four. Condition fouled. Severity low. Note tube side pressure drop is rising.",
+    "id": "HX-204",
+    "condition": "fouled",
+    "severity": "low",
+    "note": "tube side pressure drop is rising"
+  },
+  {
+    "said": "Compressor K three oh one. Condition vibrating. Severity high. Note vibration is above the alarm limit.",
+    "id": "K-301",
+    "condition": "vibrating",
+    "severity": "high",
+    "note": "vibration is above the alarm limit"
+  },
+  {
+    "said": "Relief valve P S V one two B. Condition cracked. Severity critical. Note crack at the weld near the outlet nozzle.",
+    "id": "PSV-12B",
+    "condition": "cracked",
+    "severity": "critical",
+    "note": "crack at the weld near the outlet nozzle"
+  },
+  {
+    "said": "Tank T K four five. Condition corroded. Severity high. Note corrosion under insulation on the lower shell.",
+    "id": "TK-45",
+    "condition": "corroded",
+    "severity": "high",
+    "note": "corrosion under insulation on the lower shell"
+  },
+  {
+    "said": "Boiler B seven. Condition overheating. Severity critical. Note outlet temperature is over the limit.",
+    "id": "B-7",
+    "condition": "overheating",
+    "severity": "critical",
+    "note": "outlet temperature is over the limit"
+  },
+  {
+    "said": "Cooling tower C T two. Condition loose. Severity low. Note fan guard bolts need tightening.",
+    "id": "CT-2",
+    "condition": "loose",
+    "severity": "low",
+    "note": "fan guard bolts need tightening"
+  },
+  {
+    "said": "Pump one oh one. Condition worn. Severity medium. Note bearing noise at start up.",
+    "id": "P-101",
+    "condition": "worn",
+    "severity": "medium",
+    "note": "bearing noise at start up"
+  }
+]

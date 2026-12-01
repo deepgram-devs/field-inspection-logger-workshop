@@ -9,7 +9,7 @@
 <body>
   <header>
     <h1>Field inspection logger</h1>
-    <span id="step">Step 5: Hands-free</span>
+    <span id="step">Step 6: Nova-3 vs Flux</span>
   </header>
   <main>
     <p id="status" class="status wait" role="status">Checking your Deepgram key...</p>
@@ -27,6 +27,20 @@
     </span>
     <button id="talk" disabled>Start talking</button>
     <p id="mic-note" class="mic-note" role="status"></p>
+    <section class="panel">
+      <h2>Sample clip</h2>
+      <p class="hint">Play a recording of eight inspections. The page treats it like your microphone, so you can try everything without talking. It uses the Mode above and the keyterms below.</p>
+      <label class="engine">Clip
+        <select id="clip">
+          <option value="noisy">Noisy (steady hiss, like a plant floor)</option>
+          <option value="clean">Clean (quiet room)</option>
+        </select>
+      </label>
+      <label class="engine"><input type="checkbox" id="aloud"> Play out loud (so a Zoom share with sound carries it)</label>
+      <button id="play" disabled>Play sample clip</button>
+      <p id="progress" class="hint" role="status"></p>
+      <div id="score" class="score" role="status" hidden></div>
+    </section>
     <section class="panel">
       <h2 id="keyterms-title">Keyterms</h2>
       <p class="hint">Words Deepgram should listen for, such as equipment tags. Type one per line.</p>

@@ -2,6 +2,9 @@ import { setupMicMenu } from "./mic.js";
 import { openStream } from "./stream.js";
 import { emptyTranscript, applyNova, applyFlux, fullText } from "./transcript.js";
 import { parseKeyterms, checkKeyterms } from "./keyterms.js";
+import { parseWav } from "./wav.js";
+import { playClip } from "./clip.js";
+import { finalPiece, groupFinals, scoreRecords, summarize } from "/src/score.js";
 import { extractRecord, buildTagVocabulary, emptyRecord, isComplete, FIELDS } from "./extract.js";
 
 const status = document.querySelector("#status");
@@ -17,12 +20,19 @@ const clear = document.querySelector("#clear");
 const engineSelect = document.querySelector("#engine");
 const doneTable = document.querySelector("#done tbody");
 const noneNote = document.querySelector("#none");
+const play = document.querySelector("#play");
+const clipSelect = document.querySelector("#clip");
+const aloud = document.querySelector("#aloud");
+const progress = document.querySelector("#progress");
+const scoreBox = document.querySelector("#score");
 
 let transcript = emptyTranscript();
 let turn = { transcript: "" }; // Flux: the words of the turn in progress
 let completed = []; // records that have been finished
 let stream = null;
-let stopMic = null;
+let stopSource = null; // stops whatever is feeding audio: the microphone or the sample clip
+let novaPieces = []; // Nova-3: finished pieces of speech with their word times, used to score the clip
+let clipRun = null; // set while a sample clip is playing: { name, engine, abort, speaker }
 
 function currentText() {
   return engineSelect.value === "flux" ? turn.transcript : fullText(transcript);
@@ -80,17 +90,20 @@ function setStatus(text, kind) {
   status.className = `status ${kind}`;
 }
 
-async function start() {
-  talk.disabled = true;
+// source(onChunk) starts feeding 80 ms audio chunks to onChunk and returns a function that stops it.
+async function start(source) {
+  talk.disabled = play.disabled = true;
   engineSelect.disabled = micSelect.disabled = true;
   transcript = emptyTranscript();
   turn = { transcript: "" };
+  novaPieces = [];
+  scoreBox.hidden = true;
   showWords();
   showRecord();
   const check = showMeter();
   if (!check.ok) {
     setStatus(check.message, "bad");
-    talk.disabled = false;
+    talk.disabled = play.disabled = false;
     engineSelect.disabled = micSelect.disabled = false;
     return;
   }
@@ -102,6 +115,7 @@ async function start() {
         if (message.type === "ProxyError") return setStatus(message.message, "bad");
         if (message.type === "ConfigureSuccess") return setStatus(`Keyterms updated (${message.keyterms?.length ?? 0} active)`, "ok");
         if (message.type === "ConfigureFailure") return setStatus(`Keyterms not updated: ${message.description}`, "bad");
+        if (message.type === "Error") return setStatus(`Deepgram error: ${message.description ?? "unknown"}`, "bad");
         if (engineSelect.value === "flux") {
           const result = applyFlux(turn, message);
           turn = result.state;
@@ -112,6 +126,8 @@ async function start() {
           }
         } else {
           transcript = applyNova(transcript, message);
+          const piece = finalPiece(message);
+          if (piece) novaPieces.push(piece);
         }
         showWords();
         showRecord();
@@ -126,38 +142,114 @@ async function start() {
     });
     stream = opened;
     await opened.ready;
-    stopMic = await micMenu.start((chunk) => opened.sendAudio(chunk));
+    stopSource = await source((chunk) => opened.sendAudio(chunk));
     if (stream !== opened) {
       // The stream closed while the audio was starting. Turn it off again. The close already reset the page.
-      stopMic();
-      stopMic = null;
+      stopSource();
+      stopSource = null;
+      clipRun = null;
     } else {
-      talk.textContent = "Stop";
-      talk.classList.add("live");
+      if (!clipRun) talk.textContent = "Stop";
+      talk.classList.toggle("live", !clipRun);
       apply.disabled = false;
-      setStatus("Listening", "ok");
+      setStatus(clipRun ? "Playing the sample clip" : "Listening", "ok");
     }
   } catch (err) {
     setStatus(err.message, "bad");
     stop();
   }
   talk.disabled = false;
+  play.disabled = false;
 }
 
 function stop() {
-  stopMic?.();
+  stopSource?.();
   stream?.close();
-  stopMic = stream = null;
+  stopSource = stream = clipRun = null;
   talk.textContent = "Start talking";
   talk.classList.remove("live");
+  play.textContent = "Play sample clip";
+  progress.textContent = "";
   apply.disabled = true;
   engineSelect.disabled = micSelect.disabled = false;
 }
 
 talk.addEventListener("click", () => {
-  if (!stream) return start();
+  if (!stream) return start((onChunk) => micMenu.start(onChunk));
   stop();
   setStatus("Ready", "ok");
+});
+
+// ---- Sample clip ----
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Plays the clip out loud through the speakers, so a screen share with sound carries it.
+function speak(samples) {
+  const context = new AudioContext();
+  const buffer = context.createBuffer(1, samples.length, 16000);
+  buffer.copyToChannel(Float32Array.from(samples, (s) => s / 0x8000), 0);
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  source.connect(context.destination);
+  source.start();
+  return () => context.close();
+}
+
+// The clip is fed to the stream in 80 ms chunks, the same way the microphone feeds it.
+function clipSource(name) {
+  return async (onChunk) => {
+    const [bytes, expected] = await Promise.all([
+      fetch(`sample/${name}.wav`).then((r) => r.arrayBuffer()),
+      fetch("sample/expected.json").then((r) => r.json()),
+    ]);
+    const { samples } = parseWav(bytes);
+    const controller = new AbortController();
+    const stopSpeaker = aloud.checked ? speak(samples) : null;
+    clipRun = { name, engine: engineSelect.value, expected };
+    playClip(samples, onChunk, { signal: controller.signal, onProgress: (p) => (progress.textContent = `Playing ${Math.round(p * 100)}%`) }).then((finished) => {
+      if (finished) finishClip(clipRun);
+    });
+    return () => (controller.abort(), stopSpeaker?.());
+  };
+}
+
+// The clip is over. Give the engine a moment to finish the last turn, then score what it heard.
+async function finishClip(run) {
+  progress.textContent = "Finishing the last record...";
+  if (run.engine === "nova3") stream?.send({ type: "Finalize" });
+  await wait(2000);
+  if (clipRun !== run) return; // stopped in the meantime
+  let records;
+  if (run.engine === "flux") {
+    records = [...completed];
+    if (turn.transcript.trim()) records.push(extractRecord(turn.transcript, vocabulary())); // a turn that never closed still counts
+  } else {
+    records = groupFinals(novaPieces).map((text) => extractRecord(text, vocabulary()));
+    completed = records;
+    showCompleted();
+  }
+  const summary = summarize(scoreRecords(records, run.expected));
+  const name = run.engine === "flux" ? "Flux" : "Nova-3";
+  scoreBox.replaceChildren(
+    Object.assign(document.createElement("strong"), { textContent: `${name}, ${run.name} clip` }),
+    document.createTextNode(`Equipment tags found: ${summary.tags}. Fields right: ${summary.fieldAccuracy}. `),
+    document.createTextNode(`(ID ${summary.byField.id}, condition ${summary.byField.condition}, severity ${summary.byField.severity}, note ${summary.byField.note}.) `),
+    document.createTextNode(`Records heard: ${records.length} of ${run.expected.length}.`),
+  );
+  scoreBox.hidden = false;
+  stop();
+  setStatus("Clip finished", "ok");
+}
+
+play.addEventListener("click", () => {
+  if (stream) return stop();
+  completed = [];
+  showCompleted();
+  play.textContent = "Stop clip";
+  start(clipSource(clipSelect.value)).then(() => {
+    if (!stream) play.textContent = "Play sample clip";
+  });
 });
 
 // Change the list while the stream is running. The new list replaces the old one.
@@ -188,6 +280,7 @@ const health = await fetch("/api/health").then((r) => r.json());
 if (health.ready) {
   setStatus("Ready", "ok");
   talk.disabled = false;
+  play.disabled = false;
 } else {
   setStatus(health.reason, "bad");
 }
