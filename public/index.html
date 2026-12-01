@@ -9,7 +9,7 @@
 <body>
   <header>
     <h1>Field inspection logger</h1>
-    <span id="step">Step 2: Live words</span>
+    <span id="step">Step 3: Keyterms</span>
   </header>
   <main>
     <p id="status" class="status wait" role="status">Checking your Deepgram key...</p>
@@ -21,6 +21,12 @@
     </span>
     <button id="talk" disabled>Start talking</button>
     <p id="mic-note" class="mic-note" role="status"></p>
+    <section class="panel">
+      <h2 id="keyterms-title">Keyterms</h2>
+      <p class="hint">Words Deepgram should listen for, such as equipment tags. Type one per line.</p>
+      <textarea id="keyterms" rows="8" spellcheck="false" aria-labelledby="keyterms-title"></textarea>
+      <p><button id="apply" disabled>Apply to this stream</button> <span id="meter" class="meter"></span></p>
+    </section>
     <section class="panel">
       <h2>What Deepgram hears</h2>
       <p id="words" class="words"></p>

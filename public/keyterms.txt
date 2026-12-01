@@ -1,0 +1,19 @@
+# One term per line. Lines that start with # are ignored.
+# Deepgram listens harder for these words and phrases.
+# Put the real equipment tags from your site here.
+Pump P-101
+Pump P-102
+Heat exchanger HX-204
+Compressor K-301
+Relief valve PSV-12B
+Tank TK-45
+Boiler B-7
+Cooling tower CT-2
+P-101
+HX-204
+K-301
+PSV-12B
+TK-45
+corrosion under insulation
+cavitation
+flange gasket

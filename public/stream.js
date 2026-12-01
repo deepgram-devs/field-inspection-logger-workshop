@@ -1,7 +1,9 @@
 // One connection to our own server, which passes everything on to Deepgram.
-export function openStream({ engine, onMessage, onClose }) {
+export function openStream({ engine, keyterms = [], onMessage, onClose }) {
   const scheme = location.protocol === "https:" ? "wss" : "ws";
-  const socket = new WebSocket(`${scheme}://${location.host}/stream?engine=${engine}`);
+  const query = new URLSearchParams({ engine });
+  for (const term of keyterms) query.append("keyterm", term);
+  const socket = new WebSocket(`${scheme}://${location.host}/stream?${query}`);
   socket.binaryType = "arraybuffer";
   socket.onmessage = (event) => onMessage(JSON.parse(event.data));
   socket.onclose = () => onClose?.();

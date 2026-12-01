@@ -15,6 +15,10 @@ button.live { background: #c4271b; }
 .panel h2 { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.04em; color: #555; }
 .words { font-size: 1.3rem; line-height: 1.5; min-height: 3rem; margin: 0; }
 .words .interim { color: #595959; }
+.panel + .panel { margin-top: 1rem; }
+textarea { width: 100%; box-sizing: border-box; font: 0.95rem ui-monospace, monospace; padding: 0.5rem; border: 1px solid #ccc; border-radius: 6px; }
+.meter { font-size: 1rem; color: #555; margin-left: 0.5rem; }
+.meter.bad { color: #8a1010; font-weight: 600; }
 .engine { font-size: 1rem; margin-right: 0.8rem; }
 select { font: inherit; padding: 0.3rem; }
 .mic { display: inline-block; max-width: 100%; }

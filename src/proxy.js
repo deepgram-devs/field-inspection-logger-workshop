@@ -11,6 +11,7 @@ const KEEPALIVE_MS = 4000;
 // Limits, so one page or program cannot use up your Deepgram account or this computer's memory.
 const MAX_MESSAGE = 64 * 1024; // the page sends 2,560 bytes at a time
 const MAX_WAITING = 1024 * 1024; // audio held while Deepgram is still connecting
+const MAX_KEYTERMS = 100; // the same limit the page checks
 const MAX_STREAMS = 10; // streams open at the same time
 
 export function attachProxy(server, { env = process.env } = {}) {
@@ -64,10 +65,11 @@ export function attachProxy(server, { env = process.env } = {}) {
     }
     const query = new URL(req.url, "http://localhost").searchParams;
     const engine = query.get("engine") ?? "nova3";
+    const keyterms = query.getAll("keyterm").slice(0, MAX_KEYTERMS);
 
     let upstream;
     try {
-      upstream = new WebSocket(buildUrl({ engine, base }), {
+      upstream = new WebSocket(buildUrl({ engine, base, keyterms }), {
         headers: { Authorization: `Token ${env.DEEPGRAM_API_KEY}` },
         handshakeTimeout: 10000, // give up on a Deepgram that does not answer
       });

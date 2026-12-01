@@ -1,12 +1,16 @@
 import { setupMicMenu } from "./mic.js";
 import { openStream } from "./stream.js";
 import { emptyTranscript, applyNova } from "./transcript.js";
+import { parseKeyterms, checkKeyterms } from "./keyterms.js";
 
 const status = document.querySelector("#status");
 const talk = document.querySelector("#talk");
 const micSelect = document.querySelector("#mic");
 const micMenu = setupMicMenu(micSelect, document.querySelector("#mic-note"));
 const words = document.querySelector("#words");
+const keytermBox = document.querySelector("#keyterms");
+const apply = document.querySelector("#apply");
+const meter = document.querySelector("#meter");
 
 let transcript = emptyTranscript();
 let stream = null;
@@ -19,6 +23,13 @@ function showWords() {
   );
 }
 
+function showMeter() {
+  const check = checkKeyterms(parseKeyterms(keytermBox.value));
+  meter.textContent = check.message;
+  meter.className = check.ok ? "meter" : "meter bad";
+  return check;
+}
+
 function setStatus(text, kind) {
   status.textContent = text;
   status.className = `status ${kind}`;
@@ -28,11 +39,20 @@ async function start() {
   talk.disabled = micSelect.disabled = true;
   transcript = emptyTranscript();
   showWords();
+  const check = showMeter();
+  if (!check.ok) {
+    setStatus(check.message, "bad");
+    talk.disabled = micSelect.disabled = false;
+    return;
+  }
   try {
     const opened = openStream({
       engine: "nova3",
+      keyterms: parseKeyterms(keytermBox.value),
       onMessage(message) {
         if (message.type === "ProxyError") return setStatus(message.message, "bad");
+        if (message.type === "ConfigureSuccess") return setStatus(`Keyterms updated (${message.keyterms?.length ?? 0} active)`, "ok");
+        if (message.type === "ConfigureFailure") return setStatus(`Keyterms not updated: ${message.description}`, "bad");
         transcript = applyNova(transcript, message);
         showWords();
       },
@@ -54,6 +74,7 @@ async function start() {
     } else {
       talk.textContent = "Stop";
       talk.classList.add("live");
+      apply.disabled = false;
       setStatus("Listening", "ok");
     }
   } catch (err) {
@@ -70,6 +91,7 @@ function stop() {
   talk.textContent = "Start talking";
   talk.classList.remove("live");
   micSelect.disabled = false;
+  apply.disabled = true;
 }
 
 talk.addEventListener("click", () => {
@@ -77,6 +99,17 @@ talk.addEventListener("click", () => {
   stop();
   setStatus("Ready", "ok");
 });
+
+// Change the list while the stream is running. The new list replaces the old one.
+apply.addEventListener("click", () => {
+  const check = showMeter();
+  if (!check.ok) return setStatus(check.message, "bad");
+  stream?.send({ type: "Configure", keyterms: parseKeyterms(keytermBox.value) });
+});
+keytermBox.addEventListener("input", showMeter);
+
+keytermBox.value = await fetch("keyterms.txt").then((r) => r.text());
+showMeter();
 
 const health = await fetch("/api/health").then((r) => r.json());
 if (health.ready) {
